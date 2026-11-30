@@ -1,4 +1,47 @@
 <!doctype html>
+<!--
+  VERSE BINGO ONLINE - Firebase setup (free Spark plan, no card needed)
+
+  1. Go to https://console.firebase.google.com and sign in with a Google account.
+  2. Click "Create a project" (or "Add project"), name it (for example verse-bingo), turn Google Analytics off, click Create.
+  3. Left menu > Build > Authentication > Get started > Sign-in method tab > Anonymous > turn Enable on > Save.
+  4. Left menu > Build > Realtime Database > Create Database > pick the location closest to you > choose "Start in locked mode" > Enable.
+  5. In Realtime Database open the Rules tab, delete everything, paste the rules below, click Publish.
+  6. Project settings (gear icon, top left) > General > scroll to "Your apps" > click the web icon </> > give it a nickname > Register app
+     (leave "Firebase Hosting" unticked). Copy the values shown in firebaseConfig.
+  7. Paste them into window.VERSE_FIREBASE just below. If databaseURL is missing, copy the URL shown at the top of the Realtime Database page.
+  8. Authentication > Settings > Authorized domains > Add domain: YOURNAME.github.io (and localhost if you test locally).
+  9. Upload this file as index.html to your GitHub Pages repository.
+
+  RULES TO PASTE IN STEP 5:
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || data.child('host').val() === auth.uid)",
+        ".validate": "$code.matches(/^[A-Z0-9]{6}$/) && newData.hasChildren(['host','hostName'])",
+        "hostName": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        },
+        "guest": {
+          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || data.child('uid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['uid','name'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          }
+        },
+        "inbox": {
+          "$msg": {
+            ".write": "auth != null && root.child('rooms').child($code).child('guest').child('uid').val() === auth.uid",
+            ".validate": "newData.hasChildren(['t'])"
+          }
+        }
+      }
+    }
+  }
+}
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -275,7 +318,19 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 .mini .strike{stroke-width:2.5}
 .win.lobby .btn{min-height:42px}
 </style>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ===== PASTE YOUR FIREBASE CONFIG HERE (see the setup steps in the comment at the top of this file) ===== */
+window.VERSE_FIREBASE = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT",
+  appId: "PASTE_YOUR_APP_ID"
+};
+</script>
 </head>
 <body>
 <header class="bar">
@@ -321,7 +376,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
       </div>
 
       <div class="msg" id="lobbyMsg" role="status" aria-live="polite" hidden><span id="lobbyMsgT"></span></div>
-      <p class="note">Games run directly between the two browsers using free peer-to-peer connections (PeerJS). There is no game server and nothing is stored online.</p>
+      <p class="note">Games are relayed through a free Firebase Realtime Database, so they work on any network, including mobile data. A room is deleted when its host leaves.</p>
     </div>
   </section>
 
@@ -771,28 +826,54 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
     verseMode();
   }
   function setCust(k,v){S.cust[k]=v;restyle();save();render();updateCustom()}
-  /* ---------- online match (PeerJS: free public broker, no account) ---------- */
-  var PFX='verse-bingo-', ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  var PCFG={debug:0,config:{iceServers:[
-    {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
-    {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
-    {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
-    {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
-  ]}};
+  /* ---------- online match (Firebase Realtime Database relay: works on any network) ---------- */
+  var ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789', noop=function(){};
   function genCode(){var s='',i;for(i=0;i<6;i++)s+=ALPHA.charAt(rnd(ALPHA.length));return s}
   function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)}
   function newM(role){
-    return {role:role,seat:role==='host'?0:1,code:'',peer:null,conn:null,phase:'idle',names:['Player 1','Player 2'],
+    return {role:role,seat:role==='host'?0:1,code:'',db:null,uid:null,room:null,gref:null,ls:[],guestUid:null,phase:'idle',names:['Player 1','Player 2'],
       boards:null,calls:[],turn:0,over:false,winner:null,round:0,gone:false,seenMe:0,seenOpp:0,timer:0};
   }
   function myName(){return (S.name||'').trim().slice(0,16)||(M&&M.role==='guest'?'Player 2':'Player 1')}
   function oppName(){return M?(M.names[1-M.seat]||'Opponent'):'Opponent'}
+
+  /* Firebase: sign in anonymously, then use the Realtime Database */
+  var fbp=null;
+  function fbReady(){
+    if(fbp)return fbp;
+    var cfg=window.VERSE_FIREBASE;
+    if(!window.firebase)return Promise.reject({friendly:'The Firebase library did not load. Check your internet and reload the page.'});
+    if(!cfg||!cfg.apiKey||/PASTE|YOUR_/.test(String(cfg.apiKey)+String(cfg.databaseURL)))
+      return Promise.reject({friendly:'Firebase is not set up yet. Open index.html and paste your Firebase config (the steps are in the comment at the top).'});
+    try{
+      if(!firebase.apps.length)firebase.initializeApp(cfg);
+      fbp=firebase.auth().signInAnonymously().then(function(c){return {db:firebase.database(),uid:c.user.uid}});
+    }catch(e){return Promise.reject(e)}
+    fbp.catch(function(){fbp=null});
+    return fbp;
+  }
+  function netErr(e){
+    if(e&&e.friendly)return e.friendly;
+    var c=String((e&&(e.code||e.message))||'');
+    if(/operation-not-allowed|admin-restricted/.test(c))return 'Turn on Anonymous sign-in in Firebase Authentication (see the setup steps).';
+    if(/unauthorized-domain/.test(c))return 'Add this site’s domain under Firebase Authentication > Settings > Authorized domains.';
+    if(/PERMISSION_DENIED|permission/i.test(c))return 'Firebase blocked the request. Check that the database rules from the setup steps are published.';
+    if(/network|offline/i.test(c))return 'Network problem. Check your connection and try again.';
+    return 'Connection problem'+(c?' ('+c.slice(0,60)+')':'')+'. Please try again.';
+  }
+  function failLobby(m,text){if(M!==m)return;leaveMatch(true);lobbyMsg('bad',text)}
+  function listen(m,ref,ev,cb){
+    ref.on(ev,cb,function(err){if(M===m){if(m.phase==='playing'){msg('bad',netErr(err));sfx('error')}else failLobby(m,netErr(err))}});
+    m.ls.push([ref,ev,cb]);
+  }
   function destroyNet(){
     if(!M)return;
     clearTimeout(M.timer);
-    try{if(M.conn&&M.conn.open)M.conn.send({t:'bye'})}catch(e){}
-    try{if(M.conn)M.conn.close()}catch(e){}
-    try{if(M.peer)M.peer.destroy()}catch(e){}
+    M.ls.forEach(function(l){try{l[0].off(l[1],l[2])}catch(e){}});M.ls=[];
+    try{
+      if(M.role==='host'&&M.room&&M.phase!=='creating'){M.room.onDisconnect().cancel();M.room.remove().catch(noop)}
+      else if(M.role==='guest'&&M.gref){M.gref.onDisconnect().cancel();M.gref.remove().catch(noop)}
+    }catch(e){}
   }
   function leaveMatch(silent){
     destroyNet();M=null;
@@ -812,102 +893,104 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
       $('#waitTitle').textContent=host?(ph==='creating'?'Creating your room':'Waiting for your friend'):'Joining room';
       $('#roomCode').textContent=M.code||'------';
       $('#codeBtns').hidden=!host||ph!=='waiting';
-      $('#waitNote').textContent=host?(ph==='creating'?'Setting up the connection.':'Send the code or link. The match starts as soon as they join. Keep this page open.'):'Connecting to your friend.';
+      $('#waitNote').textContent=host?(ph==='creating'?'Setting up your room.':'Send the code or link. The match starts as soon as they join. Keep this page open.'):'Connecting to the room.';
     }
-  }
-  function needPeer(){
-    if(window.Peer)return true;
-    lobbyMsg('bad','The connection library did not load. Check your internet and reload the page.');
-    return false;
   }
 
   function createRoom(tries){
-    if(!needPeer())return;
-    var keepMsg=tries>0;
-    destroyNet();M=newM('host');M.phase='creating';M.code=genCode();M.names[0]=myName();
-    if(!keepMsg)lobbyMsg('','');
+    tries=tries||0;
+    destroyNet();
+    M=newM('host');M.phase='creating';M.code=genCode();M.names[0]=myName();
+    if(!tries)lobbyMsg('','');
     renderLobby();
-    var m=M,peer;
-    try{peer=new Peer(PFX+m.code,PCFG)}catch(e){M=null;renderLobby();lobbyMsg('bad','Could not start a connection in this browser.');return}
-    m.peer=peer;
-    m.timer=setTimeout(function(){
-      if(M===m&&m.phase==='creating'){leaveMatch(true);lobbyMsg('bad','Could not reach the free connection service. Try again in a moment.')}
-    },15000);
-    peer.on('open',function(){
+    var m=M;
+    m.timer=setTimeout(function(){failLobby(m,'Could not reach Firebase. Check your internet and try again.')},20000);
+    fbReady().then(function(f){
       if(M!==m)return;
-      clearTimeout(m.timer);m.phase='waiting';renderLobby();
-    });
-    peer.on('connection',function(conn){
-      if(M!==m)return;
-      if(m.conn&&m.conn.open){
-        conn.on('open',function(){try{conn.send({t:'full'})}catch(e){}setTimeout(function(){try{conn.close()}catch(e){}},300)});
-        return;
-      }
-      m.conn=conn;wire(conn,m);
-    });
-    peer.on('error',function(err){
-      if(M!==m)return;
-      if(err&&err.type==='unavailable-id'&&(tries||0)<4){createRoom((tries||0)+1);return}
-      if(m.phase==='creating'||m.phase==='waiting'){leaveMatch(true);lobbyMsg('bad','Connection problem ('+((err&&err.type)||'error')+'). Please try again.')}
-    });
-    peer.on('disconnected',function(){try{if(M===m&&!peer.destroyed)peer.reconnect()}catch(e){}});
+      m.db=f.db;m.uid=f.uid;m.room=f.db.ref('rooms/'+m.code);
+      return m.room.transaction(function(cur){
+        if(cur!==null)return;
+        return {host:f.uid,hostName:m.names[0],createdAt:firebase.database.ServerValue.TIMESTAMP};
+      }).then(function(res){
+        if(M!==m)return;
+        if(!res.committed){if(tries<5){createRoom(tries+1);return}throw {friendly:'Could not make a free room code. Please try again.'}}
+        clearTimeout(m.timer);
+        m.room.onDisconnect().remove();
+        m.phase='waiting';renderLobby();
+        listen(m,m.room.child('guest'),'value',function(s){hostGuest(m,s.val())});
+        listen(m,m.room.child('inbox'),'child_added',function(s){hostInbox(m,s)});
+      });
+    }).catch(function(e){failLobby(m,netErr(e))});
   }
 
   function joinRoom(code){
     code=cleanCode(code);
     if(code.length!==6){lobbyMsg('bad','Enter the 6 character room code.');return}
-    if(!needPeer())return;
-    destroyNet();M=newM('guest');M.phase='joining';M.code=code;M.names[1]=myName();
+    destroyNet();
+    M=newM('guest');M.phase='joining';M.code=code;M.names[1]=myName();
     lobbyMsg('','');renderLobby();
-    var m=M,peer;
-    try{peer=new Peer(PCFG)}catch(e){M=null;renderLobby();lobbyMsg('bad','Could not start a connection in this browser.');return}
-    m.peer=peer;
-    m.timer=setTimeout(function(){
-      if(M===m&&m.phase==='joining'){leaveMatch(true);lobbyMsg('bad','Could not reach that room. Check the code and that your friend still has their page open.')}
-    },20000);
-    peer.on('open',function(){
+    var m=M;
+    m.timer=setTimeout(function(){failLobby(m,'Could not reach that room. Check the code and that your friend still has their page open.')},20000);
+    fbReady().then(function(f){
       if(M!==m)return;
-      var conn=peer.connect(PFX+code,{reliable:true});
-      m.conn=conn;wire(conn,m);
-    });
-    peer.on('error',function(err){
-      if(M!==m)return;
-      var ty=err&&err.type;
-      if(m.phase==='joining'){
-        leaveMatch(true);
-        lobbyMsg('bad',ty==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem ('+(ty||'error')+'). Please try again.');
-      }
-    });
+      m.db=f.db;m.uid=f.uid;m.room=f.db.ref('rooms/'+code);
+      return m.room.once('value').then(function(s){
+        if(M!==m)return;
+        if(!s.exists())throw {friendly:'No room with that code. Check it and try again.'};
+        var g=s.child('guest').val();
+        if(g&&g.uid&&g.uid!==f.uid)throw {friendly:'That room already has two players.'};
+        m.names[0]=String(s.child('hostName').val()||'Player 1').slice(0,16);
+        m.gref=m.room.child('guest');
+        return m.gref.transaction(function(cur){
+          if(cur&&cur.uid&&cur.uid!==f.uid)return;
+          return {uid:f.uid,name:m.names[1]};
+        });
+      }).then(function(res){
+        if(M!==m||!res)return;
+        if(!res.committed)throw {friendly:'That room already has two players.'};
+        m.gref.onDisconnect().remove();
+        listen(m,m.room.child('host'),'value',function(s){if(!s.exists())peerLeft()});
+        listen(m,m.room.child('state'),'value',function(s){var v=decodeState(s.val());if(v)applyState(v)});
+      });
+    }).catch(function(e){failLobby(m,netErr(e))});
   }
 
-  function wire(conn,m){
-    conn.on('open',function(){
-      if(M!==m)return;
-      if(m.role==='guest')try{conn.send({t:'hello',name:myName()})}catch(e){}
-    });
-    conn.on('data',function(d){if(M===m)onData(d)});
-    conn.on('close',function(){if(M===m&&m.conn===conn)peerLeft()});
-    conn.on('error',function(){if(M===m&&m.conn===conn)peerLeft()});
-  }
-  function send(o){try{if(M&&M.conn&&M.conn.open)M.conn.send(o)}catch(e){}}
-
-  function onData(d){
-    if(!d||typeof d!=='object')return;
-    if(d.t==='bye'){peerLeft();return}
-    if(d.t==='full'&&M.role==='guest'){leaveMatch(true);lobbyMsg('bad','That room already has two players.');return}
-    if(M.role==='host'){
-      if(d.t==='hello'){
-        M.names[1]=String(d.name||'Player 2').slice(0,16)||'Player 2';
-        if(M.names[1]===M.names[0])M.names[1]+=' 2';
-        M.gone=false;M.round=0;startRound();
-      }else if(d.t==='pick'){
-        if(Number.isInteger(d.n))hostApply(d.n,1);
-      }else if(d.t==='rematch'){
-        if(M.over&&M.phase==='playing')startRound();
-      }
-    }else if(d.t==='state'){
-      var s=validState(d.s);if(s)applyState(s);
+  /* host side: a guest arrived or left, or sent a move */
+  function hostGuest(m,g){
+    if(M!==m)return;
+    if(g&&g.uid){
+      if(m.guestUid===g.uid)return;
+      m.guestUid=g.uid;
+      m.names[1]=String(g.name||'Player 2').slice(0,16)||'Player 2';
+      if(m.names[1]===m.names[0])m.names[1]+=' 2';
+      m.gone=false;m.round=0;startRound();
+    }else if(m.guestUid){
+      m.guestUid=null;peerLeft();
     }
+  }
+  function hostInbox(m,s){
+    var d=s.val();
+    s.ref.remove().catch(noop);
+    if(M!==m||!d||typeof d!=='object')return;
+    if(d.t==='pick'){if(Number.isInteger(d.n))hostApply(d.n,1)}
+    else if(d.t==='rematch'){if(M.over&&M.phase==='playing')startRound()}
+  }
+  /* guest side: send a move to the host through the inbox */
+  function send(o){
+    if(!M||M.role!=='guest'||!M.room)return;
+    M.room.child('inbox').push(o).catch(function(e){msg('bad',netErr(e));sfx('error')});
+  }
+
+  function toArr(x){
+    if(Array.isArray(x))return x.filter(function(v){return v!==undefined&&v!==null});
+    if(x&&typeof x==='object')return Object.keys(x).sort(function(a,b){return a-b}).map(function(k){return x[k]});
+    return [];
+  }
+  function decodeState(v){
+    if(!v||typeof v!=='object')return null;
+    return validState({boards:[toArr(v.b0),toArr(v.b1)],calls:toArr(v.calls),turn:v.turn,over:!!v.over,
+      winner:(v.winner===undefined||v.winner===-1)?null:v.winner,
+      names:[typeof v.n0==='string'?v.n0:'Player 1',typeof v.n1==='string'?v.n1:'Player 2'],round:v.round});
   }
   function validState(s){
     if(!s||typeof s!=='object')return null;
@@ -922,13 +1005,19 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
     }
     if(s.turn!==0&&s.turn!==1)return null;
     if(!Array.isArray(s.names)||s.names.length!==2)return null;
-    if(s.winner!==null&&s.winner!==0&&s.winner!==1&&s.winner!=='draw')return null;
+    if(s.winner!==null&&s.winner!==0&&s.winner!==1)return null;
     if(!Number.isInteger(s.round))return null;
     return {boards:[s.boards[0].slice(),s.boards[1].slice()],calls:s.calls.map(function(c){return {n:c.n,by:c.by}}),turn:s.turn,over:!!s.over,
       winner:s.winner,names:[String(s.names[0]).slice(0,16),String(s.names[1]).slice(0,16)],round:s.round};
   }
-  function snap(){return {boards:M.boards,calls:M.calls,turn:M.turn,over:M.over,winner:M.winner,names:M.names,round:M.round}}
-  function broadcast(){send({t:'state',s:snap()})}
+  function snap(){
+    return {b0:M.boards[0],b1:M.boards[1],calls:M.calls.map(function(c){return {n:c.n,by:c.by}}),turn:M.turn,over:M.over,
+      winner:M.winner===null?-1:M.winner,n0:M.names[0],n1:M.names[1],round:M.round};
+  }
+  function broadcast(){
+    if(!M||M.role!=='host'||!M.room)return;
+    M.room.child('state').set(snap()).catch(function(e){msg('bad',netErr(e));sfx('error')});
+  }
 
   /* host is the referee: it deals both cards and checks every pick */
   function startRound(){
@@ -955,12 +1044,13 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
   function countLines(seat){return linesOf(M.boards[seat],calledSet()).length}
 
   function peerLeft(){
-    if(!M)return;
-    if(M.phase==='waiting'||M.phase==='creating'||M.phase==='joining'){return}
+    if(!M||M.phase!=='playing'||M.gone)return;
     var who=oppName();
-    M.gone=true;M.conn=null;
-    if(M.role==='host'){msg('bad',who+' left. Keep this room open and they (or someone else) can join again with the same code.')}
-    else msg('bad',who+' left the match. Press leave to go back to the lobby.');
+    M.gone=true;
+    if(M.role==='host'){
+      M.room.child('state').remove().catch(noop);
+      msg('bad',who+' left. Keep this room open and they (or someone else) can join again with the same code.');
+    }else msg('bad',who+' left the match. Press leave to go back to the lobby.');
     sfx('error');render();
   }
 
