@@ -53,24 +53,30 @@
 
   /* ───────────────────────── 2. THE MASCOT (original artwork) ───────────────────────── */
   function mascot(size) {
+    var ink = CONFIG.colors.ink, berry = CONFIG.colors.berry, peach = CONFIG.colors.peach, gold = "#F4B942";
     return (
       '<svg width="' + size + '" height="' + size + '" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<g stroke="' + CONFIG.colors.ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
-      '<ellipse cx="66" cy="98" rx="24" ry="17" fill="#fff"/>' +
-      '<ellipse cx="58" cy="50" rx="34" ry="30" fill="#fff"/>' +
-      '<ellipse cx="92" cy="54" rx="11" ry="21" fill="' + CONFIG.colors.ink + '" transform="rotate(-8 92 54)"/>' +
-      '<ellipse cx="33" cy="55" rx="6.5" ry="5" fill="' + CONFIG.colors.ink + '"/>' +
-      '<path d="M44 66 Q53 73 62 66" fill="none"/>' +
-      '<path d="M54 36 Q58 33 62 36" fill="none" stroke-width="2"/>' +
+      '<g stroke="' + ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+      // feet
+      '<ellipse cx="48" cy="110" rx="7" ry="3.5" fill="' + gold + '"/><ellipse cx="72" cy="110" rx="7" ry="3.5" fill="' + gold + '"/>' +
+      // ear tufts
+      '<path d="M31 42 L27 17 L49 31 Z" fill="' + berry + '"/><path d="M89 42 L93 17 L71 31 Z" fill="' + berry + '"/>' +
+      // body
+      '<ellipse cx="60" cy="68" rx="38" ry="40" fill="#fff"/>' +
+      // wings
+      '<path d="M25 70 Q15 90 31 100 Q36 85 33 70 Z" fill="' + peach + '"/><path d="M95 70 Q105 90 89 100 Q84 85 87 70 Z" fill="' + peach + '"/>' +
+      // belly with a bingo stamp
+      '<ellipse cx="60" cy="90" rx="21" ry="14" fill="' + peach + '" stroke-width="2"/>' +
+      '<circle cx="60" cy="90" r="7.5" fill="' + berry + '" stroke-width="2"/>' +
+      // eyes
+      '<circle cx="45" cy="52" r="13" fill="#fff"/><circle cx="75" cy="52" r="13" fill="#fff"/>' +
+      // beak
+      '<path d="M60 57 L53 68 L67 68 Z" fill="' + gold + '"/>' +
       "</g>" +
-      '<circle cx="49" cy="47" r="3" fill="' + CONFIG.colors.ink + '"/>' +
-      '<circle cx="66" cy="47" r="3" fill="' + CONFIG.colors.ink + '"/>' +
-      '<g stroke="' + CONFIG.colors.ink + '" stroke-width="3" stroke-linejoin="round">' +
-      '<path d="M40 82 Q38 104 56 106 Q74 104 72 82 Q56 76 40 82Z" fill="' + CONFIG.colors.berry + '"/>' +
-      '<path d="M44 80 L50 72 L56 79 L62 72 L68 80 Z" fill="' + CONFIG.colors.leaf + '"/>' +
-      "</g>" +
-      '<g fill="#FFE9A8"><circle cx="48" cy="90" r="1.6"/><circle cx="58" cy="95" r="1.6"/><circle cx="64" cy="88" r="1.6"/><circle cx="52" cy="100" r="1.6"/></g>' +
-      '<g stroke="' + CONFIG.colors.ink + '" stroke-width="3" fill="#fff"><ellipse cx="41" cy="90" rx="6" ry="5"/><ellipse cx="71" cy="90" rx="6" ry="5"/></g>' +
+      '<circle cx="47" cy="53" r="5.5" fill="' + ink + '"/><circle cx="73" cy="53" r="5.5" fill="' + ink + '"/>' +
+      '<circle cx="49" cy="51" r="1.8" fill="#fff"/><circle cx="75" cy="51" r="1.8" fill="#fff"/>' +
+      '<circle cx="60" cy="90" r="2.2" fill="#fff"/>' +
+      '<circle cx="34" cy="69" r="5" fill="' + berry + '" opacity=".3"/><circle cx="86" cy="69" r="5" fill="' + berry + '" opacity=".3"/>' +
       "</svg>"
     );
   }
@@ -199,11 +205,11 @@
     var t = norm(text);
     var has = function (w) { return t.indexOf(" " + w + " ") !== -1; };
 
-    if (/ (hi|hello|hey|hola|namaste|yo) /.test(t)) return { reply: "Hello! 🍓 How can I help you today?" };
+    if (/ (hi|hello|hey|hola|namaste|yo) /.test(t)) return { reply: "Hello! 🦉 How can I help you today?" };
     if (/ (thanks|thank you|thx) /.test(t)) return { reply: "You’re welcome! Anything else?" };
     if (/ (bye|goodbye|see you) /.test(t)) return { reply: "Bye for now! I’ll be here if you need me." };
     if (t.indexOf(" who are you ") !== -1 || t.indexOf(" your name ") !== -1 || t.indexOf(" what are you ") !== -1)
-      return { reply: "I’m " + CONFIG.name + ", the little strawberry-loving guide of " + CONFIG.siteName + ". I answer questions and can take you to any part of the page." };
+      return { reply: "I’m " + CONFIG.name + ", the little owl who guides you around " + CONFIG.siteName + ". I answer questions and can take you to any part of the page." };
 
     // Page navigation: "go to top", "take me to rules", "show scores"...
     if (/ (go to the top|go to top|scroll to top|back to top|top of the page) /.test(t)) {
