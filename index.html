@@ -327,20 +327,24 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .tab .badge{display:inline-block;min-width:16px;height:16px;padding:0 4px;margin-left:5px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:700 10px/16px var(--mono);vertical-align:1px}
 .tab .badge[hidden]{display:none}
 /* win announcement: always dark and high contrast so it never blends into the page */
-.winov{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,8,6,.82);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:winIn .35s ease-out}
+.winov{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(31,30,29,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:winIn .25s ease-out}
 .winov[hidden]{display:none!important}
 #winfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.wincard{position:relative;width:min(420px,100%);padding:30px 24px 24px;border-radius:22px;text-align:center;background:#1a1311;color:#fff;border:2px solid #ffd166;box-shadow:0 0 0 6px rgba(255,209,102,.18),0 0 60px rgba(255,180,60,.45),0 24px 60px rgba(0,0,0,.6);animation:winPop .6s cubic-bezier(.2,1.5,.4,1)}
-.winkick{display:inline-block;padding:6px 14px;border-radius:999px;background:#ffd166;color:#1a1311;font:700 12px/1 var(--mono);letter-spacing:.22em}
-.wincard h2{margin:16px 0 8px;font:800 clamp(40px,12vw,60px)/1 var(--sans);letter-spacing:-.02em;background:linear-gradient(180deg,#fff6cf,#ffd166 55%,#ff9d4a);-webkit-background-clip:text;background-clip:text;color:transparent;animation:winPulse 1.4s ease-in-out infinite}
-.wincard p{margin:0 0 22px;font:500 16px/1.4 var(--sans);color:#f2e6d8}
+.wincard{position:relative;width:min(440px,100%);box-shadow:0 24px 60px rgba(31,30,29,.35);animation:winPop .45s cubic-bezier(.2,1.3,.4,1)}
+.winbody{padding:28px 22px 22px;text-align:center}
+.wlet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:340px;margin:0 auto}
+.wl{height:clamp(48px,14vw,62px);border-radius:12px;display:grid;place-items:center;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:700 clamp(20px,6vw,26px)/1 var(--sans)}
+.wlet.go .wl{animation:wlPop .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*.15s)}
+.wstrike{height:4px;width:min(340px,100%);margin:16px auto 0;border-radius:4px;background:var(--accent);transform-origin:left;transform:scaleX(1)}
+.wlet.go+.wstrike{animation:wlLine .5s ease-out both;animation-delay:.95s}
+.wincard h2{margin:20px 0 6px;font:500 clamp(30px,8vw,40px)/1.1 var(--serif);letter-spacing:-.015em;color:var(--text)}
+.wincard h2 em{font-style:italic;color:var(--accent)}
+.wincard p{margin:0 0 20px;font:500 15px/1.5 var(--sans);color:var(--muted)}
 .winbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.wincard .btn.primary{background:#ffd166;color:#1a1311}
-.wincard .btn.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-.wincard .btn.secondary:hover:not(:disabled){border-color:#ffd166;color:#ffd166}
 @keyframes winIn{from{opacity:0}to{opacity:1}}
-@keyframes winPop{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:none;opacity:1}}
-@keyframes winPulse{50%{transform:scale(1.05)}}
+@keyframes winPop{from{transform:translateY(20px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes wlPop{0%{opacity:0;transform:translateY(16px) scale(.8);background:var(--surface);border-color:var(--line);color:var(--muted)}45%{opacity:1;background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}70%{transform:translateY(-3px) scale(1.06);background:var(--accent);color:var(--accent-ink)}100%{opacity:1;transform:none;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}}
+@keyframes wlLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
 
 @media (max-width:560px){
@@ -566,11 +570,15 @@ window.VERSE_FIREBASE = {
 </main>
 <div class="winov" id="winov" hidden role="dialog" aria-modal="true" aria-labelledby="winT">
   <canvas id="winfx" aria-hidden="true"></canvas>
-  <div class="wincard">
-    <span class="winkick">BINGO</span>
-    <h2 id="winT">You won!</h2>
-    <p id="winS"></p>
-    <div class="winbtns"><button class="btn primary" id="winAgain" type="button">Play again</button><button class="btn secondary" id="winClose" type="button">Close</button></div>
+  <div class="wincard win">
+    <div class="chrome"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="fname">winner.bingo</span></div>
+    <div class="winbody">
+      <div class="wlet go" id="wlet" aria-hidden="true"><span class="wl" style="--i:0">B</span><span class="wl" style="--i:1">I</span><span class="wl" style="--i:2">N</span><span class="wl" style="--i:3">G</span><span class="wl" style="--i:4">O</span></div>
+      <div class="wstrike" aria-hidden="true"></div>
+      <h2 id="winT">You won</h2>
+      <p id="winS"></p>
+      <div class="winbtns"><button class="btn primary" id="winAgain" type="button">Play again</button><button class="btn secondary" id="winClose" type="button">Close</button></div>
+    </div>
   </div>
 </div>
 
@@ -704,7 +712,7 @@ window.VERSE_FIREBASE = {
   var TR={squircle:'38%',circle:'50%',rounded:'20%',square:'6%',leaf:'50% 16% 50% 16%'};
   var HR={squircle:'22px',circle:'999px',rounded:'14px',square:'4px',leaf:'32px 8px 32px 8px'};
   var FONTS={sans:'var(--sans)',mono:'var(--mono)',serif:'var(--serif)'};
-  function defCust(){return {round:38,glyph:'skin',tileColor:null,lineColor:null,lineW:4,glow:1,font:'sans',gap:'regular',backdrop:false,sound:true,voice:true,vol:.7,motion:true,verse:true,vreact:true,vjob:'auto',vhat:'none',vcolor:null,vcheek:null,vhatc:null,winfx:'minimal'}}
+  function defCust(){return {round:38,glyph:'skin',tileColor:null,lineColor:null,lineW:4,glow:1,font:'sans',gap:'regular',backdrop:false,sound:true,voice:true,vol:.7,motion:true,verse:true,vreact:true,vjob:'auto',vhat:'none',vcolor:null,vcheek:null,vhatc:null,winfx:'word'}}
 
   function effTheme(){
     var t=Object.assign({},skin(S.theme)||skin('coral')),c=S.cust;
@@ -1260,8 +1268,8 @@ window.VERSE_FIREBASE = {
   }
 
   /* ---------- win announcement (shown only on the winner's device) ---------- */
-  var FXL=[['random','Random'],['minimal','Minimal'],['confetti','Confetti'],['fireworks','Fireworks'],['stars','Star rain'],['ribbons','Ribbons'],['pixels','Pixel burst'],['beams','Spotlight'],['none','None']];
-  var FXK=['minimal','confetti','fireworks','stars','ribbons','pixels','beams'],fxRaf=0,winTimer=0;
+  var FXL=[['random','Random'],['word','Bingo letters'],['minimal','Minimal'],['confetti','Confetti'],['fireworks','Fireworks'],['stars','Star rain'],['ribbons','Ribbons'],['pixels','Pixel burst'],['beams','Spotlight'],['none','None']];
+  var FXK=['word','minimal','confetti','fireworks','stars','ribbons','pixels','beams'],fxRaf=0,winTimer=0;
   function stopFx(){cancelAnimationFrame(fxRaf);fxRaf=0;var c=$('#winfx');try{c.getContext('2d').clearRect(0,0,c.width,c.height)}catch(e){}}
   function runFx(kind){
     stopFx();
@@ -1327,11 +1335,12 @@ window.VERSE_FIREBASE = {
   function pickFx(){var v=S.cust.winfx||'random';if(v==='random')return FXK[rnd(FXK.length)];return v}
   function showWin(sample){
     var ov=$('#winov'),kind=pickFx();
-    $('#winT').textContent=sample?'Preview':'You won!';
-    $('#winS').textContent=sample?'This is how your win will look.':(M&&M.calls?'5 lines in '+M.calls.length+' picks. Well played!':'Well played!');
+    $('#winT').innerHTML=sample?'Win <em>preview</em>':'You <em>won</em>';
+    var wl=$('#wlet');wl.classList.remove('go');void wl.offsetWidth;wl.classList.add('go');
+    $('#winS').textContent=sample?'This is how your win will look.':(M&&M.calls?'5 lines in '+M.calls.length+' picks. Well played.':'Well played.');
     $('#winAgain').hidden=!!sample||!M||M.gone;
     ov.hidden=false;
-    if(kind!=='none'&&!calm())runFx(kind);
+    if(kind!=='none'&&kind!=='word'&&!calm())runFx(kind);
     try{$('#winClose').focus()}catch(e){}
     clearTimeout(winTimer);
     if(!sample)winTimer=setTimeout(function(){if(!$('#winov').hidden)say('Congratulations. You won the match.')},2300);
