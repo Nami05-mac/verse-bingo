@@ -324,8 +324,59 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .quick button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:600 13px/1 var(--sans);cursor:pointer}
 .quick button:hover{border-color:var(--accent);color:var(--accent)}
-.tab .badge{display:inline-block;min-width:16px;height:16px;padding:0 4px;margin-left:5px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:700 10px/16px var(--mono);vertical-align:1px}
-.tab .badge[hidden]{display:none}
+
+
+/* game picker + tic tac toe */
+.gpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gp{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 16px/1.2 var(--sans);transition:transform .15s,border-color .15s}
+.gp:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.gp[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gp .gi{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:700 18px/1 var(--mono)}
+.gp:nth-child(2) .gi{background:#e0ecf2;color:#2d6585}
+.gp small{display:block;margin-top:4px;font:500 12px/1.2 var(--sans);color:var(--muted)}
+@media (max-width:480px){.gpick{grid-template-columns:minmax(0,1fr);gap:8px}.gp{padding:10px 12px}.gp .gi{width:36px;height:36px}.ttt{margin-top:12px}.xgrid{gap:8px}.tc{border-radius:14px}.winbody{padding:22px 16px 18px}.wlet{gap:7px}}
+.ttt{max-width:480px;margin:20px auto 0}
+.tscore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font:600 12px/1 var(--sans);color:var(--muted)}
+.tchip b{font:700 13px/1 var(--mono);color:var(--text)}
+.tchip.x b{color:var(--accent)}
+.xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tc{aspect-ratio:1;border-radius:18px;border:1px solid var(--line-strong);background:var(--sunken);display:grid;place-items:center;padding:0;cursor:pointer;color:var(--text);transition:transform .12s,border-color .12s,background .12s}
+.tc:not(:disabled):hover{border-color:var(--accent);transform:translateY(-2px)}
+.tc:disabled{cursor:default}
+.tc:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tc svg{width:58%;height:58%;fill:none;stroke-width:9;stroke-linecap:round}
+.tc svg .d{stroke-dasharray:1;stroke-dashoffset:0;animation:mk .35s ease-out both}
+.tc.x svg{stroke:var(--accent)}
+.tc.o svg{stroke:var(--text)}
+.tc.win{background:var(--accent-soft);border-color:var(--accent);animation:tilePop .5s cubic-bezier(.3,1.6,.5,1)}
+.tc.last:not(.win){border-color:var(--text)}
+@keyframes mk{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* chat dock */
+body.hasfab{padding-bottom:92px}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:1500;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(31,30,29,.3),inset 0 -2px 0 rgba(0,0,0,.16);transition:transform .15s}
+.fab:hover{transform:translateY(-2px)}
+.fab:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.fab[hidden]{display:none}
+.fab .badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--text);color:var(--bg);font:700 12px/22px var(--mono);text-align:center;border:2px solid var(--bg)}
+.fab .badge[hidden]{display:none}
+.fab.ping::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--accent);animation:ping 1.2s ease-out infinite}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.ctoast{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:88px;z-index:1500;max-width:min(300px,calc(100vw - 36px));display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 14px;border-radius:14px 14px 4px 14px;border:1px solid var(--accent);background:var(--surface);color:var(--text);box-shadow:0 10px 28px rgba(31,30,29,.28);cursor:pointer;font:500 14px/1.35 var(--sans);animation:toastIn .25s cubic-bezier(.2,1.3,.4,1)}
+.ctoast[hidden]{display:none}
+.ctoast b{font:700 11px/1 var(--mono);color:var(--accent);letter-spacing:.04em}
+.ctoast span{text-align:left;word-break:break-word;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",var(--sans)}
+@keyframes toastIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.chatdock{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:88px;z-index:1600;width:min(370px,calc(100vw - 24px));display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(31,30,29,.35);animation:toastIn .22s ease-out}
+.chatdock[hidden]{display:none}
+.chatdock .chatlist{margin:0;border:0;border-radius:0;height:min(320px,42vh);background:var(--bg)}
+.chatdock .quick{margin:0;padding:8px 12px;border-top:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto}
+.chatdock .quick button{flex:none}
+.chatdock .emopick{margin:0;border-radius:0;border-width:1px 0 0}
+.chatdock .chatrow{padding:10px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.cx{margin-left:auto;width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.cx:hover{background:var(--line);color:var(--text)}
+@media (max-width:560px){.chatdock{left:12px;right:12px;width:auto;bottom:84px}.chatdock .chatlist{height:min(300px,44vh)}}
 /* win announcement: always dark and high contrast so it never blends into the page */
 .winov{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(31,30,29,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:winIn .25s ease-out}
 .winov[hidden]{display:none!important}
@@ -341,6 +392,14 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .wincard h2 em{font-style:italic;color:var(--accent)}
 .wincard p{margin:0 0 20px;font:500 15px/1.5 var(--sans);color:var(--muted)}
 .winbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* lose announcement: same window, muted and calm */
+.winov.lose{background:rgba(31,30,29,.42)}
+.winov.lose .wl{background:var(--sunken);border-color:var(--line-strong);color:var(--muted)}
+.winov.lose .wlet.go .wl{animation:lsDrop .7s ease-out both;animation-delay:calc(var(--i)*.12s)}
+.winov.lose .wstrike{background:var(--line-strong)}
+.winov.lose .wincard h2 em{color:var(--muted)}
+.winov.lose .wincard{animation:winPop .4s ease-out}
+@keyframes lsDrop{0%{opacity:0;transform:translateY(-22px) rotate(-6deg)}60%{opacity:1;transform:translateY(5px) rotate(2deg)}100%{opacity:1;transform:none}}
 @keyframes winIn{from{opacity:0}to{opacity:1}}
 @keyframes winPop{from{transform:translateY(20px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 @keyframes wlPop{0%{opacity:0;transform:translateY(16px) scale(.8);background:var(--surface);border-color:var(--line);color:var(--muted)}45%{opacity:1;background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}70%{transform:translateY(-3px) scale(1.06);background:var(--accent);color:var(--accent-ink)}100%{opacity:1;transform:none;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}}
@@ -360,7 +419,9 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 /* online additions */
 .tagline{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 8px}
 .lobby{max-width:560px;margin:24px auto 0}
-.lgrid{display:grid;gap:16px}
+.lgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.lobby .win-body,.lcard,.field{min-width:0}
+.lcard .row .code{min-width:0!important}
 .lcard{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);display:grid;gap:12px}
 .lcard h3{margin:0;font:600 17px/1.2 var(--sans)}
 .lcard p{margin:0;font-size:14px;color:var(--muted)}
@@ -415,11 +476,21 @@ window.VERSE_FIREBASE = {
       <span class="fname">lobby.room</span>
     </div>
     <div class="win-body lgrid">
-      <div class="phead" style="margin:0"><h2>Play a friend</h2><p>Two players, one room code. Each of you gets your own shuffled card and you take turns calling numbers. First to 5 lines wins.</p></div>
+      <div class="gpick" id="gpick" role="group" aria-label="Choose a game">
+        <button class="gp" type="button" data-game="bingo" aria-pressed="true"><span class="gi" aria-hidden="true">B</span><span>Bingo<small>5 lines wins</small></span></button>
+        <button class="gp" type="button" data-game="ttt" aria-pressed="false"><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span><span>Tic Tac Toe<small>3 in a row wins</small></span></button>
+      </div>
+      <div class="phead" style="margin:0"><h2 id="lobTitle">Play Bingo</h2><p id="lobDesc"></p></div>
 
       <div class="field"><label class="lbl" for="name">Your name</label><input class="inp" id="name" type="text" maxlength="16" placeholder="Player" autocomplete="nickname" spellcheck="false"></div>
 
       <div id="lobbyForms" class="lgrid">
+        <div class="lcard">
+          <h3>Play the computer</h3>
+          <p>Start right away. No room code and no internet needed.</p>
+          <div class="opts" id="aiLvl" role="group" aria-label="Difficulty"><button class="opt" type="button" data-lvl="easy" aria-pressed="false">Easy</button><button class="opt" type="button" data-lvl="medium" aria-pressed="true">Medium</button><button class="opt" type="button" data-lvl="hard" aria-pressed="false">Hard</button></div>
+          <div class="row"><button class="btn primary" id="aiStart" type="button">Start vs computer</button></div>
+        </div>
         <div class="lcard">
           <h3>Create a room</h3>
           <p>You get a code to send to your friend.</p>
@@ -486,23 +557,11 @@ window.VERSE_FIREBASE = {
           <button class="tab" role="tab" id="tab-history" aria-controls="pane-history" aria-selected="false" data-tab="history" type="button" tabindex="-1">History</button>
           <button class="tab" role="tab" id="tab-skins" aria-controls="pane-skins" aria-selected="false" data-tab="skins" type="button" tabindex="-1">Skins</button>
           <button class="tab" role="tab" id="tab-custom" aria-controls="pane-custom" aria-selected="false" data-tab="custom" type="button" tabindex="-1">Custom</button>
-          <button class="tab" role="tab" id="tab-chat" aria-controls="pane-chat" aria-selected="false" data-tab="chat" type="button" tabindex="-1">Chat<span class="badge" id="chatBadge" hidden>0</span></button>
         </div>
         <div class="win-body">
           <div role="tabpanel" id="pane-numbers" aria-labelledby="tab-numbers">
             <div class="phead"><h2>Numbers</h2><p id="padHint">Pick a number on your turn. It is crossed off on both cards.</p></div>
             <div class="board" id="padboard"><div class="padgrid" id="pad" role="group" aria-label="Numbers 1 to 25"></div></div>
-          </div>
-          <div role="tabpanel" id="pane-chat" aria-labelledby="tab-chat" hidden>
-            <div class="phead"><h2>Chat</h2><p>Talk to your opponent. Messages vanish when the room closes.</p></div>
-            <ul class="chatlist" id="chatList" aria-live="polite"></ul>
-            <form class="chatrow" id="chatForm" autocomplete="off">
-              <button class="emobtn emo" id="emoBtn" type="button" aria-label="Emoji" aria-expanded="false">&#128578;</button>
-              <input id="chatIn" type="text" maxlength="200" placeholder="Type a message" aria-label="Message">
-              <button class="btn primary" type="submit">Send</button>
-            </form>
-            <div class="emopick emo" id="emoPick" hidden></div>
-            <div class="quick" id="quick"></div>
           </div>
           <div role="tabpanel" id="pane-history" aria-labelledby="tab-history" hidden>
             <div class="phead"><h2>History</h2><p>Every number picked this match, newest first.</p></div>
@@ -550,7 +609,7 @@ window.VERSE_FIREBASE = {
               </section>
               <section class="grp"><h3>Play</h3>
                 <div class="crow"><div class="lbl">Win animation</div><div class="opts" id="oWinfx"></div></div>
-                <div class="crow"><button class="btn secondary" id="winPrev" type="button">Preview win animation</button></div>
+                <div class="crow"><button class="btn secondary" id="winPrev" type="button">Preview win animation</button><button class="btn secondary" id="losePrev" type="button">Preview lose screen</button></div>
                 <div class="swrow"><span>Sound effects</span><button class="swt" type="button" role="switch" aria-checked="true" data-sw="sound" aria-label="Sound effects"></button></div>
                 <div class="swrow"><span>Voice says each number</span><button class="swt" type="button" role="switch" aria-checked="true" data-sw="voice" aria-label="Voice calls"></button></div>
                 <div class="swrow"><span>Animations</span><button class="swt" type="button" role="switch" aria-checked="true" data-sw="motion" aria-label="Animations"></button></div>
@@ -568,6 +627,31 @@ window.VERSE_FIREBASE = {
   </div>
 
 </main>
+<section class="win ttt" id="ttt" aria-label="Tic Tac Toe" hidden>
+  <div class="chrome"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="fname" id="tfname">game.ttt</span><span class="pill" id="tPill">Your turn</span></div>
+  <div class="win-body">
+    <div class="tscore"><span class="tchip" id="tChipMe">You <b id="tMe">X</b></span><span class="tchip" id="tChipOpp"><span id="tOppName">Opponent</span> <b id="tOpp">O</b></span><span class="tchip">Round <b id="tRound">1</b></span></div>
+    <div class="xgrid" id="xgrid" role="group" aria-label="Board"></div>
+    <div class="msg" id="tmsg" role="status" aria-live="polite"><span id="tmsgT"></span><button class="btn primary" id="tAgain" type="button" hidden>Rematch</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn secondary ic" id="tLeave" type="button" aria-label="Leave match" title="Leave match"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
+  </div>
+</section>
+<button class="fab" id="chatFab" type="button" aria-label="Open chat" aria-expanded="false" hidden>
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.7A8 8 0 1 1 21 12z"/></svg>
+  <span class="badge" id="chatBadge" hidden>0</span>
+</button>
+<button class="ctoast" id="chatToast" type="button" hidden><b id="ctName"></b><span id="ctText"></span></button>
+<section class="win chatdock" id="chatDock" aria-label="Chat" hidden>
+  <div class="chrome"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="fname" id="chatTitle">chat.log</span><button class="cx" id="chatX" type="button" aria-label="Close chat">&times;</button></div>
+  <ul class="chatlist" id="chatList" aria-live="polite"></ul>
+  <div class="quick" id="quick"></div>
+  <div class="emopick emo" id="emoPick" hidden></div>
+  <form class="chatrow" id="chatForm" autocomplete="off">
+    <button class="emobtn emo" id="emoBtn" type="button" aria-label="Emoji" aria-expanded="false">&#128578;</button>
+    <input id="chatIn" type="text" maxlength="200" placeholder="Type a message" aria-label="Message" enterkeyhint="send">
+    <button class="btn primary" type="submit">Send</button>
+  </form>
+</section>
 <div class="winov" id="winov" hidden role="dialog" aria-modal="true" aria-labelledby="winT">
   <canvas id="winfx" aria-hidden="true"></canvas>
   <div class="wincard win">
@@ -806,13 +890,14 @@ window.VERSE_FIREBASE = {
     $('#saved').title=ok?'Saved on this device':'This view cannot keep data between visits';
   }
   function save(){
-    var keep={theme:S.theme,tab:S.tab,name:S.name,rec:S.rec,cust:S.cust};
+    var keep={theme:S.theme,tab:S.tab,name:S.name,rec:S.rec,cust:S.cust,game:S.game,ailvl:S.ailvl};
     try{mem=JSON.parse(JSON.stringify(keep))}catch(e){}
     try{localStorage.setItem(KEY,JSON.stringify(keep));setSaved(true)}catch(e){setSaved(false)}
   }
   function msg(kind,text){
     var b=$('#msgBox');b.className='msg'+(kind?' '+kind:'');
     $('#msgT').textContent=text;
+    $('#tmsg').className='msg'+(kind?' '+kind:'');$('#tmsgT').textContent=text;
   }
   function lobbyMsg(kind,text){
     var b=$('#lobbyMsg');
@@ -910,7 +995,7 @@ window.VERSE_FIREBASE = {
   function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)}
   function newM(role){
     return {role:role,seat:role==='host'?0:1,code:'',db:null,uid:null,room:null,gref:null,ls:[],guestUid:null,phase:'idle',names:['Player 1','Player 2'],
-      boards:null,calls:[],turn:0,over:false,winner:null,round:0,gone:false,seenMe:0,seenOpp:0,timer:0};
+      boards:null,calls:[],turn:0,over:false,winner:null,round:0,gone:false,seenMe:0,seenOpp:0,timer:0,game:'bingo',ai:null,aiT:0,cells:'.........',xs:0,line:null,draw:false};
   }
   function myName(){return (S.name||'').trim().slice(0,16)||(M&&M.role==='guest'?'Player 2':'Player 1')}
   function oppName(){return M?(M.names[1-M.seat]||'Opponent'):'Opponent'}
@@ -946,7 +1031,7 @@ window.VERSE_FIREBASE = {
   }
   function destroyNet(){
     if(!M)return;
-    clearTimeout(M.timer);
+    clearTimeout(M.timer);clearTimeout(M.aiT);
     M.ls.forEach(function(l){try{l[0].off(l[1],l[2])}catch(e){}});M.ls=[];
     try{
       if(M.role==='host'&&M.room&&M.phase!=='creating'){M.db.ref('priv/'+M.code).remove().catch(noop);M.room.onDisconnect().cancel();M.room.remove().catch(noop)}
@@ -961,7 +1046,9 @@ window.VERSE_FIREBASE = {
   function showScreen(s){
     $('#lobby').hidden=s!=='lobby';
     $('#play').hidden=s!=='game';
+    $('#ttt').hidden=s!=='ttt';
     if(s==='game'){firstRender=true;restyle()}
+    fabState();
   }
   function renderLobby(){
     var ph=M?M.phase:'idle',wait=ph==='creating'||ph==='waiting'||ph==='joining';
@@ -978,7 +1065,7 @@ window.VERSE_FIREBASE = {
   function createRoom(tries){
     tries=tries||0;
     destroyNet();
-    clearChat();M=newM('host');M.phase='creating';M.code=genCode();M.names[0]=myName();
+    clearChat();M=newM('host');M.game=S.game||'bingo';M.phase='creating';M.code=genCode();M.names[0]=myName();
     if(!tries)lobbyMsg('','');
     renderLobby();
     var m=M;
@@ -988,7 +1075,7 @@ window.VERSE_FIREBASE = {
       m.db=f.db;m.uid=f.uid;m.room=f.db.ref('rooms/'+m.code);
       return m.room.transaction(function(cur){
         if(cur!==null)return;
-        return {host:f.uid,hostName:m.names[0],createdAt:firebase.database.ServerValue.TIMESTAMP};
+        return {host:f.uid,hostName:m.names[0],game:m.game,createdAt:firebase.database.ServerValue.TIMESTAMP};
       }).then(function(res){
         if(M!==m)return;
         if(!res.committed){if(tries<5){createRoom(tries+1);return}throw {friendly:'Could not make a free room code. Please try again.'}}
@@ -1020,6 +1107,7 @@ window.VERSE_FIREBASE = {
         var g=s.child('guest').val();
         if(g&&g.uid&&g.uid!==f.uid)throw {friendly:'That room already has two players.'};
         m.names[0]=String(s.child('hostName').val()||'Player 1').slice(0,16);
+        m.game=s.child('game').val()==='ttt'?'ttt':'bingo';
         m.gref=m.room.child('guest');
         return m.gref.transaction(function(cur){
           if(cur&&cur.uid&&cur.uid!==f.uid)return;
@@ -1031,12 +1119,12 @@ window.VERSE_FIREBASE = {
         m.gref.onDisconnect().remove();
         listen(m,m.room.child('host'),'value',function(s){if(!s.exists())peerLeft()});
         startChat(m);
-        listen(m,m.db.ref('priv/'+code+'/'+f.uid),'value',function(s){
+        if(m.game!=='ttt')listen(m,m.db.ref('priv/'+code+'/'+f.uid),'value',function(s){
           var v=s.val();if(!v)return;
           var b=toArr(v.b);if(!okBoard(b)||!Number.isInteger(v.round))return;
           m.pb={b:b,round:v.round};tryApply(m,false);
         });
-        listen(m,m.room.child('state'),'value',function(s){var v=decodeState(s.val());if(v){m.st=v;tryApply(m,true)}});
+        listen(m,m.room.child('state'),'value',function(s){var raw=s.val();if(raw&&raw.g==='ttt'){if(M===m)tttApply(raw);return}var v=decodeState(raw);if(v){m.st=v;tryApply(m,true)}});
       });
     }).catch(function(e){failLobby(m,netErr(e))});
   }
@@ -1060,6 +1148,7 @@ window.VERSE_FIREBASE = {
     if(M!==m||!d||typeof d!=='object')return;
     if(d.t==='pick'){if(Number.isInteger(d.n))hostApply(d.n,1)}
     else if(d.t==='swap'){if(Number.isInteger(d.a)&&Number.isInteger(d.b))hostSwap(d.a,d.b,1)}
+    else if(d.t==='mark'){if(M.game==='ttt'&&Number.isInteger(d.i))tttMark(d.i,1)}
     else if(d.t==='rematch'){if(M.over&&M.phase==='playing')startRound()}
   }
   /* guest side: send a move to the host through the inbox */
@@ -1121,9 +1210,10 @@ window.VERSE_FIREBASE = {
 
   /* host is the referee: it deals both cards and checks every pick */
   function startRound(){
+    if(M.game==='ttt'){tttStart();return}
     var prev={calls:M.calls.length,round:M.round,over:M.over};
     M.boards=[perm(),perm()];M.calls=[];M.over=false;M.winner=null;M.round++;M.turn=(M.round-1)%2;M.phase='playing';
-    pushBoard();broadcast();onChange(prev);
+    pushBoard();broadcast();onChange(prev);aiKick();
   }
   function hostApply(n,seat){
     if(!M||M.phase!=='playing'||M.over||M.turn!==seat||n<1||n>25||M.calls.some(function(c){return c.n===n}))return;
@@ -1132,7 +1222,7 @@ window.VERSE_FIREBASE = {
     var a=countLines(0),b=countLines(1);
     if(a>=WIN||b>=WIN){M.over=true;M.winner=(a>=WIN&&b>=WIN)?seat:(a>=WIN?0:1)}
     else M.turn=1-M.turn;
-    broadcast();onChange(prev);
+    broadcast();onChange(prev);aiKick();
   }
   /* cheat: swap two numbers on your own card (free, any time, opponent is not told) */
   function hostSwap(a,b,seat){
@@ -1174,7 +1264,7 @@ window.VERSE_FIREBASE = {
       M.room.child('state').remove().catch(noop);
       msg('bad',who+' left. Keep this room open and they (or someone else) can join again with the same code.');
     }else msg('bad',who+' left the match. Press leave to go back to the lobby.');
-    sfx('error');render();
+    sfx('error');if(M.game==='ttt')tttRender();else render();
   }
 
   /* what changed? play sounds, move Verse, write the message */
@@ -1208,7 +1298,7 @@ window.VERSE_FIREBASE = {
         var w=M.winner,res;
         var both=a>=WIN&&b>=WIN,tb=both?' You both reached 5 lines on the same pick, so the player who picked it wins.':'';
         if(w===me){res='You win with 5 lines in '+M.calls.length+' picks.'+tb;sfx('win');verseCheer();say('Bingo!');showWin(false)}
-        else{res=oppName()+' wins with 5 lines.'+tb;sfx('lose');verseReact('worry',3)}
+        else{res=oppName()+' wins with 5 lines.'+tb;sfx('lose');verseReact('worry',3);showWin(false,true)}
         msg(w===me?'ok':'bad',(t+' '+res).trim());
         if(!prev.over){S.rec[w===me?'w':'l']++;save()}
       }
@@ -1218,12 +1308,206 @@ window.VERSE_FIREBASE = {
 
 
 
+
+  /* ---------- game picker, computer opponent, tic tac toe ---------- */
+  var TL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var GDESC={bingo:'Two players, one room code. Each of you gets your own shuffled card and you take turns calling numbers. First to 5 lines wins.',
+    ttt:'Two players, one room code. Take turns placing X and O. First to get three in a row wins.'};
+  function renderGamePick(){
+    var g=S.game||'bingo';
+    $$('#gpick .gp').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.game===g))});
+    $('#lobTitle').textContent=g==='ttt'?'Play Tic Tac Toe':'Play Bingo';
+    $('#lobDesc').textContent=GDESC[g];
+    $$('#aiLvl .opt').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lvl===(S.ailvl||'medium')))});
+  }
+  function startAI(){
+    var g=S.game||'bingo';
+    destroyNet();clearChat();
+    M=newM('host');M.game=g;M.ai=S.ailvl||'medium';M.names=[myName(),'Verse AI'];M.phase='playing';M.round=0;
+    lobbyMsg('','');
+    if(g==='ttt')tttStart();else startRound();
+  }
+  function aiKick(){
+    var m=M;
+    if(!m||!m.ai||m.aiT||m.phase!=='playing'||m.over||m.turn!==1)return;
+    m.aiT=setTimeout(function(){m.aiT=0;if(M!==m||m.over||m.turn!==1)return;if(m.game==='ttt')aiTtt();else aiBingo()},650+rnd(650));
+  }
+  /* bingo computer: picks the number that helps its own card most */
+  function aiBingo(){
+    var called=calledSet(),cand=[],n,lvl=M.ai;
+    for(n=1;n<=25;n++)if(!called.has(n))cand.push(n);
+    if(!cand.length)return;
+    var pickN;
+    if(lvl==='easy'){pickN=cand[rnd(cand.length)]}
+    else{
+      function gain(card,n,cs){
+        var cs2=new Set(cs);cs2.add(n);
+        var done=linesOf(card,cs2).length-linesOf(card,cs).length,idx=card.indexOf(n),sc=done*100;
+        LINES.forEach(function(L){
+          if(L.ix.indexOf(idx)<0)return;
+          var c=L.ix.filter(function(i){return cs2.has(card[i])}).length;
+          if(c<5)sc+=c*c;
+        });
+        return {sc:sc,total:linesOf(card,cs2).length};
+      }
+      var best=-1e9;
+      cand.forEach(function(n){
+        var mine=gain(M.boards[1],n,called),sc=mine.sc+Math.random()*(lvl==='hard'?.5:3);
+        if(lvl==='hard'){
+          var opp=gain(M.boards[0],n,called);
+          sc-=opp.sc*.8;
+          if(mine.total>=WIN)sc+=1000;
+          else if(opp.total>=WIN)sc-=1000;
+        }
+        if(sc>best){best=sc;pickN=n}
+      });
+    }
+    hostApply(pickN,1);
+  }
+  /* tic tac toe */
+  function tMark(seat){return seat===M.xs?'X':'O'}
+  function tWin(c){
+    for(var i=0;i<TL.length;i++){var L=TL[i];if(c[L[0]]!=='.'&&c[L[0]]===c[L[1]]&&c[L[1]]===c[L[2]])return {w:c[L[0]],line:L}}
+    return c.indexOf('.')<0?{w:'D',line:null}:null;
+  }
+  function tttBroadcast(){
+    if(!M||M.role!=='host'||!M.room)return;
+    M.rev=(M.rev||0)+1;
+    M.room.child('state').set({g:'ttt',c:M.cells,turn:M.turn,over:M.over,winner:M.winner===null?-1:M.winner,n0:M.names[0],n1:M.names[1],round:M.round,xs:M.xs,ln:M.line?M.line.join(''):'',rev:M.rev})
+      .catch(function(e){msg('bad',netErr(e));sfx('error')});
+  }
+  function tttStart(){
+    var prev={round:M.round,over:M.over,cells:M.cells};
+    M.cells='.........';M.over=false;M.winner=null;M.draw=false;M.line=null;M.round++;M.xs=(M.round-1)%2;M.turn=M.xs;M.phase='playing';
+    tttBroadcast();tttChanged(prev);aiKick();
+  }
+  function tttMark(i,seat){
+    if(!M||M.game!=='ttt'||M.phase!=='playing'||M.over||M.turn!==seat||i<0||i>8||M.cells[i]!=='.')return;
+    var prev={round:M.round,over:M.over,cells:M.cells};
+    M.cells=M.cells.slice(0,i)+tMark(seat)+M.cells.slice(i+1);
+    var r=tWin(M.cells);
+    if(r){M.over=true;M.line=r.line;if(r.w==='D'){M.draw=true;M.winner=null}else M.winner=r.w==='X'?M.xs:1-M.xs}
+    else M.turn=1-M.turn;
+    M.last=i;
+    tttBroadcast();tttChanged(prev);aiKick();
+  }
+  function tttApply(raw){
+    if(!M||M.game!=='ttt'||typeof raw.c!=='string'||!/^[XO.]{9}$/.test(raw.c))return;
+    if((raw.turn!==0&&raw.turn!==1)||!Number.isInteger(raw.round)||(raw.xs!==0&&raw.xs!==1))return;
+    var prev={round:M.round,over:M.over,cells:M.cells};
+    M.cells=raw.c;M.turn=raw.turn;M.over=!!raw.over;M.round=raw.round;M.xs=raw.xs;
+    M.winner=(raw.winner===0||raw.winner===1)?raw.winner:null;M.draw=M.over&&M.winner===null;
+    M.line=(typeof raw.ln==='string'&&raw.ln.length===3)?raw.ln.split('').map(Number):null;
+    M.names=[typeof raw.n0==='string'?raw.n0.slice(0,16):'Player 1',typeof raw.n1==='string'?raw.n1.slice(0,16):'Player 2'];
+    M.phase='playing';M.gone=false;clearTimeout(M.timer);
+    for(var i=0;i<9;i++)if(M.cells[i]!==prev.cells[i]&&prev.cells[i]==='.'&&prev.round===M.round)M.last=i;
+    tttChanged(prev);
+  }
+  function tttChanged(prev){
+    var me=M.seat,fresh=prev.round!==M.round||$('#ttt').hidden;
+    if(fresh){
+      showScreen('ttt');hideWin();M.last=-1;
+      sfx('tab');
+      msg('',(M.turn===me?'Round '+M.round+'. You go first as X.':'Round '+M.round+'. '+oppName()+' goes first.'));
+    }else if(M.cells!==prev.cells){
+      sfx('call');
+      if(!M.over)msg('',M.turn===me?'Your turn.':'Waiting for '+oppName()+'.');
+    }
+    if(M.over&&!prev.over){
+      if(M.draw){msg('','Draw. Nobody got three in a row.');sfx('tab');S.rec.d=(S.rec.d||0)+1;save()}
+      else if(M.winner===me){msg('ok','You win with three '+tMark(me)+'s in a row.');sfx('win');showWin(false);S.rec.w++;save()}
+      else{msg('bad',oppName()+' wins with three '+tMark(1-me)+'s in a row.');sfx('lose');S.rec.l++;save();showWin(false,true)}
+    }
+    tttRender();
+  }
+  function tttBuild(){
+    var g=$('#xgrid');g.innerHTML='';
+    for(var i=0;i<9;i++){var b=document.createElement('button');b.type='button';b.className='tc';b.dataset.i=i;b.setAttribute('aria-label','Cell '+(i+1)+', empty');g.appendChild(b)}
+  }
+  function tttSvg(m){
+    return m==='X'?'<svg viewBox="0 0 100 100" aria-hidden="true"><path class="d" pathLength="1" d="M24 24L76 76M76 24L24 76"/></svg>'
+      :'<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="d" pathLength="1" cx="50" cy="50" r="28"/></svg>';
+  }
+  function tttRender(){
+    if(!M||M.game!=='ttt')return;
+    var me=M.seat,cells=$$('#xgrid .tc'),myTurn=M.turn===me&&!M.over&&!M.gone;
+    if(cells.length!==9){tttBuild();cells=$$('#xgrid .tc')}
+    cells.forEach(function(el,i){
+      var m=M.cells[i],cur=el.dataset.m||'.';
+      if(m!==cur){el.dataset.m=m;el.innerHTML=m==='.'?'':tttSvg(m)}
+      el.classList.toggle('x',m==='X');el.classList.toggle('o',m==='O');
+      el.classList.toggle('win',!!M.line&&M.line.indexOf(i)>=0);
+      el.classList.toggle('last',M.last===i);
+      el.disabled=m!=='.'||!myTurn;
+      el.setAttribute('aria-label','Cell '+(i+1)+', '+(m==='.'?'empty':m));
+    });
+    $('#tMe').textContent=tMark(me);$('#tOpp').textContent=tMark(1-me);
+    $('#tChipMe').classList.toggle('x',tMark(me)==='X');$('#tChipOpp').classList.toggle('x',tMark(1-me)==='X');
+    $('#tOppName').textContent=oppName();$('#tRound').textContent=M.round;
+    $('#tfname').textContent=M.ai?'vs-computer.ttt':'room-'+(M.code||'local')+'.ttt';
+    $('#tPill').textContent=M.gone?'Left':M.over?(M.draw?'Draw':(M.winner===me?'You won':'You lost')):(myTurn?'Your turn':'Opponent’s turn');
+    $('#tAgain').hidden=!(M.over&&!M.gone);
+    $('#tAgain').textContent=M.ai?'Play again':(M.role==='host'?'Rematch':'Ask for rematch');
+  }
+  function tttPick(i){
+    if(!M||M.game!=='ttt'||M.phase!=='playing'||M.gone||M.over)return;
+    if(M.turn!==M.seat){msg('',"It is "+oppName()+"'s turn. Wait for them.");sfx('error');return}
+    if(M.cells[i]!=='.')return;
+    if(M.role==='host')tttMark(i,0);else send({t:'mark',i:i});
+  }
+  /* computer for tic tac toe: easy is random, medium wins and blocks, hard never loses */
+  function aiTtt(){
+    var c=M.cells,me=tMark(1),you=tMark(0),empt=[],i;
+    for(i=0;i<9;i++)if(c[i]==='.')empt.push(i);
+    if(!empt.length)return;
+    var lvl=M.ai,mv;
+    function put(b,k,m){return b.slice(0,k)+m+b.slice(k+1)}
+    function find(m){for(var j=0;j<empt.length;j++){var r=tWin(put(c,empt[j],m));if(r&&r.w===m)return empt[j]}return -1}
+    function mm(b,turn){
+      var r=tWin(b);if(r)return r.w===me?1:r.w===you?-1:0;
+      var best=turn===me?-2:2;
+      for(var k=0;k<9;k++)if(b[k]==='.'){var v=mm(put(b,k,turn),turn===me?you:me);if(turn===me?v>best:v<best)best=v}
+      return best;
+    }
+    if(lvl==='easy'){mv=empt[rnd(empt.length)]}
+    else if(lvl==='medium'){
+      mv=find(me);if(mv<0)mv=find(you);
+      if(mv<0&&Math.random()<.8){var pref=[4,0,2,6,8,1,3,5,7].filter(function(k){return c[k]==='.'});mv=pref[0]}
+      if(mv<0)mv=empt[rnd(empt.length)];
+    }else{
+      var bestV=-2,bests=[];
+      empt.forEach(function(k){var v=mm(put(c,k,me),you);if(v>bestV){bestV=v;bests=[k]}else if(v===bestV)bests.push(k)});
+      mv=bests[rnd(bests.length)];
+    }
+    tttMark(mv,1);
+  }
+
   /* ---------- chat (rooms/CODE/chat, both players can write, text only) ---------- */
   var EMO=['😀','😂','🤣','😊','😍','😎','🤩','🥳','😅','😉','🙂','🤔','😮','😭','😤','😡','🥲','😴','🤯','😏','🙌','👏','👍','👎','🙏','💪','🤝','✌️','🤞','👀','🔥','✨','🎉','🎊','🏆','🥇','🎯','🍀','💯','❤️','💙','💔','🤍','⭐','🌟','💥','🎲','🕹️'];
   var QUICK=['Good luck 🍀','Nice pick 👏','Oh no 😭','GG 🤝','Rematch? 🔥','Wow 😮'];
   var unread=0,lastSend=0,chatSeen={};
-  function chatBadge(){var b=$('#chatBadge');b.textContent=unread>9?'9+':String(unread);b.hidden=!unread}
-  function clearChat(){unread=0;chatSeen={};chatBadge();$('#chatList').innerHTML='<li class="empty" id="chatEmpty">No messages yet. Say hi.</li>'}
+  var BASE_TITLE=document.title,toastT=0;
+  function chatOpen(){return !$('#chatDock').hidden}
+  function chatBadge(){
+    var b=$('#chatBadge');b.textContent=unread>9?'9+':String(unread);b.hidden=!unread;
+    $('#chatFab').classList.toggle('ping',unread>0&&!calm());
+    $('#chatFab').setAttribute('aria-label',unread?'Open chat, '+unread+' new':'Open chat');
+    document.title=unread?'('+unread+') '+BASE_TITLE:BASE_TITLE;
+  }
+  function openChat(){
+    $('#chatDock').hidden=false;$('#chatFab').setAttribute('aria-expanded','true');
+    $('#chatToast').hidden=true;unread=0;chatBadge();
+    var l=$('#chatList');l.scrollTop=l.scrollHeight;
+    if(!matchMedia('(pointer:coarse)').matches)try{$('#chatIn').focus()}catch(e){}
+  }
+  function closeChat(){$('#chatDock').hidden=true;$('#chatFab').setAttribute('aria-expanded','false');$('#emoPick').hidden=true}
+  function toggleChat(){chatOpen()?closeChat():openChat()}
+  function showToast(name,text){
+    $('#ctName').textContent=name;$('#ctText').textContent=text;$('#chatToast').hidden=false;
+    clearTimeout(toastT);toastT=setTimeout(function(){$('#chatToast').hidden=true},5000);
+  }
+  function fabState(){var inGame=(!$('#play').hidden||!$('#ttt').hidden)&&!!M&&!M.ai;$('#chatFab').hidden=!inGame;document.body.classList.toggle('hasfab',inGame);if(!inGame){closeChat();$('#chatToast').hidden=true}}
+  function clearChat(){unread=0;chatSeen={};chatBadge();$('#chatToast').hidden=true;$('#chatList').innerHTML='<li class="empty" id="chatEmpty">No messages yet. Say hi.</li>'}
   function onlyEmoji(t){
     var x=t.replace(/\s/g,'');
     if(!x||x.length>16)return false;
@@ -1242,7 +1526,7 @@ window.VERSE_FIREBASE = {
     while(list.children.length>100)list.removeChild(list.firstChild);
     list.scrollTop=list.scrollHeight;
     if(!mine){
-      if(S.tab!=='chat'||$('#play').hidden){unread++;chatBadge()}
+      if(!chatOpen()){unread++;chatBadge();showToast(M.names[d.s===1?1:0]||'Player',t)}
       sfx('tab');
     }
   }
@@ -1260,11 +1544,14 @@ window.VERSE_FIREBASE = {
   function buildChat(){
     $('#emoPick').innerHTML=EMO.map(function(e){return '<button type="button" aria-label="'+e+'">'+e+'</button>'}).join('');
     $('#quick').innerHTML=QUICK.map(function(q){return '<button type="button" class="emo">'+q+'</button>'}).join('');
-    clearChat();
     $('#chatForm').addEventListener('submit',function(ev){ev.preventDefault();var i=$('#chatIn');if(sendChat(i.value))i.value=''});
     $('#emoBtn').addEventListener('click',function(){var p=$('#emoPick');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden))});
     $('#emoPick').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var i=$('#chatIn'),st=i.selectionStart==null?i.value.length:i.selectionStart,en=i.selectionEnd==null?st:i.selectionEnd;i.value=(i.value.slice(0,st)+b.textContent+i.value.slice(en)).slice(0,200);var p=st+b.textContent.length;i.focus();try{i.setSelectionRange(p,p)}catch(e){}});
     $('#quick').addEventListener('click',function(ev){var b=ev.target.closest('button');if(b)sendChat(b.textContent)});
+    $('#chatFab').addEventListener('click',toggleChat);
+    $('#chatX').addEventListener('click',closeChat);
+    $('#chatToast').addEventListener('click',openChat);
+    document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&chatOpen()&&$('#winov').hidden)closeChat()});
   }
 
   /* ---------- win announcement (shown only on the winner's device) ---------- */
@@ -1333,17 +1620,24 @@ window.VERSE_FIREBASE = {
     fxRaf=requestAnimationFrame(frame);
   }
   function pickFx(){var v=S.cust.winfx||'random';if(v==='random')return FXK[rnd(FXK.length)];return v}
-  function showWin(sample){
-    var ov=$('#winov'),kind=pickFx();
-    $('#winT').innerHTML=sample?'Win <em>preview</em>':'You <em>won</em>';
+  function showWin(sample,lose){
+    var ov=$('#winov'),kind=pickFx(),ttt=!sample&&M&&M.game==='ttt';
+    ov.classList.toggle('lose',!!lose);
+    $('#winT').innerHTML=lose?(sample?'Lose <em>preview</em>':'You <em>lost</em>'):(sample?'Win <em>preview</em>':'You <em>won</em>');
     var wl=$('#wlet');wl.classList.remove('go');void wl.offsetWidth;wl.classList.add('go');
-    $('#winS').textContent=sample?'This is how your win will look.':(M&&M.calls?'5 lines in '+M.calls.length+' picks. Well played.':'Well played.');
+    var wlt=lose?'AGAIN':(ttt?'THREE':'BINGO');
+    $$('#wlet .wl').forEach(function(e,i){e.textContent=wlt.charAt(i)});
+    var who=(M&&!sample)?oppName():'Your opponent';
+    $('#winS').textContent=lose
+      ?(sample?'This is how a loss will look.':(ttt?who+' got three in a row first. Good game.':who+' got 5 lines first. Good game.'))
+      :(sample?'This is how your win will look.':(ttt?'Three in a row. Well played.':(M&&M.calls?'5 lines in '+M.calls.length+' picks. Well played.':'Well played.')));
     $('#winAgain').hidden=!!sample||!M||M.gone;
+    $('#winAgain').textContent=M&&M.ai?'Play again':'Rematch';
     ov.hidden=false;
-    if(kind!=='none'&&kind!=='word'&&!calm())runFx(kind);
+    if(!lose&&kind!=='none'&&kind!=='word'&&!calm())runFx(kind);
     try{$('#winClose').focus()}catch(e){}
     clearTimeout(winTimer);
-    if(!sample)winTimer=setTimeout(function(){if(!$('#winov').hidden)say('Congratulations. You won the match.')},2300);
+    if(!sample)winTimer=setTimeout(function(){if(!$('#winov').hidden)say(lose?'Good game. Better luck next time.':'Congratulations. You won the match.')},2300);
   }
   function hideWin(){clearTimeout(winTimer);stopFx();var o=$('#winov');if(o)o.hidden=true}
 
@@ -1396,7 +1690,7 @@ window.VERSE_FIREBASE = {
   }
 
   /* tabs */
-  var TABS=['numbers','history','skins','custom','chat'],FN={chat:'chat.log',numbers:'numbers.seq',history:'history.log',skins:'tiles.skins',custom:'preferences.plist'};
+  var TABS=['numbers','history','skins','custom'],FN={numbers:'numbers.seq',history:'history.log',skins:'tiles.skins',custom:'preferences.plist'};
   function showTab(id,quiet){
     S.tab=id;
     TABS.forEach(function(t){
@@ -1406,7 +1700,6 @@ window.VERSE_FIREBASE = {
     $('#pfname').textContent=FN[id];
     if(!quiet){sfx('tab');save()}
     if(id==='history')$('#log').scrollTop=0;
-    if(id==='chat'){unread=0;chatBadge();var cl=$('#chatList');cl.scrollTop=cl.scrollHeight}
     renderStatus();
   }
   function renderStatus(){
@@ -1442,7 +1735,7 @@ window.VERSE_FIREBASE = {
     $('#lines').textContent=a+' of '+WIN;
     $$('#pips i').forEach(function(p,k){p.classList.toggle('on',a>k)});
     $('#oLines').textContent=b+' of '+WIN;
-    $('#fname').textContent='room-'+M.code+'.bingo';
+    $('#fname').textContent=M.ai?'vs-computer.bingo':'room-'+M.code+'.bingo';
     var pill=$('#turnPill');
     if(M.gone){pill.textContent='Opponent left';pill.className='pill'}
     else if(M.over){pill.textContent=M.winner===me?'You won':oppName()+' won';pill.className='pill'+(M.winner===me?' mine':'')}
@@ -1728,11 +2021,13 @@ window.VERSE_FIREBASE = {
 
   function init(){
     var saved=load();
-    S={theme:'coral',tab:'numbers',name:'',rec:{w:0,l:0,d:0},cust:defCust()};
+    S={theme:'coral',tab:'numbers',name:'',rec:{w:0,l:0,d:0},cust:defCust(),game:'bingo',ailvl:'medium'};
     if(saved){
       if(skin(saved.theme))S.theme=saved.theme;
       if(TABS.indexOf(saved.tab)>=0)S.tab=saved.tab;
       if(typeof saved.name==='string')S.name=saved.name.slice(0,16);
+      if(saved.game==='ttt')S.game='ttt';
+      if(['easy','medium','hard'].indexOf(saved.ailvl)>=0)S.ailvl=saved.ailvl;
       if(saved.rec&&typeof saved.rec==='object')['w','l','d'].forEach(function(k){if(Number.isInteger(saved.rec[k])&&saved.rec[k]>=0)S.rec[k]=saved.rec[k]});
       S.cust=Object.assign(defCust(),saved.cust);
     }
@@ -1764,6 +2059,12 @@ window.VERSE_FIREBASE = {
   $('#joinCode').addEventListener('input',function(){this.value=cleanCode(this.value)});
   $('#name').addEventListener('input',function(){S.name=this.value.slice(0,16);save()});
   $('#cancel').addEventListener('click',function(){leaveMatch(false)});
+  $('#gpick').addEventListener('click',function(e){var b=e.target.closest('.gp');if(!b)return;S.game=b.dataset.game;save();renderGamePick();sfx('tab')});
+  $('#aiLvl').addEventListener('click',function(e){var b=e.target.closest('.opt');if(!b)return;S.ailvl=b.dataset.lvl;save();renderGamePick();sfx('tab')});
+  $('#aiStart').addEventListener('click',startAI);
+  $('#xgrid').addEventListener('click',function(e){var b=e.target.closest('.tc');if(b)tttPick(+b.dataset.i)});
+  $('#tLeave').addEventListener('click',function(){leaveMatch(false)});
+  $('#tAgain').addEventListener('click',rematch);
   $('#leave').addEventListener('click',function(){leaveMatch(false)});
   $('#copyCode').addEventListener('click',function(){if(M)copyText(M.code,'Room code copied.')});
   $('#copyLink').addEventListener('click',function(){if(M)copyText(location.href.split('#')[0]+'#'+M.code,'Invite link copied.')});
@@ -1794,6 +2095,7 @@ window.VERSE_FIREBASE = {
   $('#winClose').addEventListener('click',hideWin);
   $('#winAgain').addEventListener('click',function(){hideWin();rematch()});
   $('#winPrev').addEventListener('click',function(){showWin(true)});
+  $('#losePrev').addEventListener('click',function(){showWin(true,true)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#winov').hidden)hideWin()});
   $('#vol').addEventListener('change',function(){sfx('call')});
   $('#resetCust').addEventListener('click',function(){S.cust=defCust();restyle();save();render();updateCustom();sfx('tab')});
